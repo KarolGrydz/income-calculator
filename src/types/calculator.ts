@@ -8,6 +8,13 @@ export interface CalendarMonthItem {
   defaultWorkingHours: number;
 }
 
+export interface ResolvedMonthHours {
+  month: CalendarMonthItem;
+  rawInput: string;
+  isCustomHours: boolean;
+  hoursWorked: number;
+}
+
 export interface CalculatorFormValues {
   hourlyRateInput: string;
   zusSocialInput: string;

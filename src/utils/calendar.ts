@@ -8,6 +8,8 @@ import {
 } from '../constants/calendar';
 import type { CalendarMonthItem } from '../types/calculator';
 
+const calendarYearCache = new Map<number, CalendarMonthItem[]>();
+
 function formatMonthDay(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -57,7 +59,7 @@ function getPolishHolidaySet(year: number): Set<string> {
   return holidays;
 }
 
-export function buildCalendarMonthsForYear(year: number): CalendarMonthItem[] {
+function buildCalendarMonthsForYear(year: number): CalendarMonthItem[] {
   const holidays = getPolishHolidaySet(year);
 
   return POLISH_MONTH_NAMES.map((name, monthIndex) => {
@@ -82,4 +84,19 @@ export function buildCalendarMonthsForYear(year: number): CalendarMonthItem[] {
       defaultWorkingHours: workingDays * HOURS_PER_WORKING_DAY,
     };
   });
+}
+
+/**
+ * Zwraca listę 12 miesięcy z dniami roboczymi dla podanego roku,
+ * cache'ując wynik na poziomie modułu (poza cyklem renderowania Reacta).
+ */
+export function getCalendarMonthsForYear(year: number): CalendarMonthItem[] {
+  const cached = calendarYearCache.get(year);
+  if (cached) {
+    return cached;
+  }
+
+  const computed = buildCalendarMonthsForYear(year);
+  calendarYearCache.set(year, computed);
+  return computed;
 }
