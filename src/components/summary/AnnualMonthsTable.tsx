@@ -1,13 +1,21 @@
 import { ArrowUpRight } from 'lucide-react';
-import type { MonthlyAnnualRow } from '../../types/calculator';
+import type {
+  FinancialSummary,
+  MonthlyAnnualRow,
+} from '../../types/calculator';
+import { formatPln } from '../../utils/formatters';
 
 export interface AnnualMonthsTableProps {
   rows: MonthlyAnnualRow[];
+  totalHoursWorked: number;
+  annualTotals: FinancialSummary;
   onSelectMonth: (monthIndex: number) => void;
 }
 
 export function AnnualMonthsTable({
   rows,
+  totalHoursWorked,
+  annualTotals,
   onSelectMonth,
 }: AnnualMonthsTableProps) {
   return (
@@ -41,7 +49,7 @@ export function AnnualMonthsTable({
                 scope="col"
                 className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500"
               >
-                ZUS społeczny
+                ZUS społ.
               </th>
               <th
                 scope="col"
@@ -53,7 +61,13 @@ export function AnnualMonthsTable({
                 scope="col"
                 className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500"
               >
-                Ryczałt 12%
+                FP i FS
+              </th>
+              <th
+                scope="col"
+                className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >
+                PIT-28 (12%)
               </th>
               <th
                 scope="col"
@@ -79,25 +93,33 @@ export function AnnualMonthsTable({
                   scope="row"
                   className="whitespace-nowrap px-4 py-3 text-left font-semibold text-slate-900"
                 >
-                  {row.month.name}
+                  <span>{row.month.name}</span>
+                  {row.isCustomHours ? (
+                    <span className="ml-2 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-600">
+                      własne h
+                    </span>
+                  ) : null}
                 </th>
                 <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-600">
                   {row.hoursWorked} h
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-slate-900">
-                  {row.summary.grossRevenue} PLN
+                  {formatPln(row.summary.grossRevenue)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-600">
-                  {row.summary.zusSocial} PLN
+                  {formatPln(row.summary.zusSocial)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-600">
-                  {row.summary.healthInsurance} PLN
+                  {formatPln(row.summary.healthInsurance)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-600">
-                  {row.summary.incomeTax} PLN
+                  {formatPln(row.summary.laborFund)}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-600">
+                  {formatPln(row.summary.incomeTax)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-700">
-                  {row.summary.netIncome} PLN
+                  {formatPln(row.summary.netIncome)}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <button
@@ -112,6 +134,38 @@ export function AnnualMonthsTable({
               </tr>
             ))}
           </tbody>
+          <tfoot className="border-t-2 border-slate-200 bg-slate-50/90 font-semibold">
+            <tr>
+              <th
+                scope="row"
+                className="whitespace-nowrap px-4 py-3 text-left text-slate-900"
+              >
+                Suma roczna
+              </th>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
+                {totalHoursWorked} h
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-900">
+                {formatPln(annualTotals.grossRevenue)}
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
+                {formatPln(annualTotals.zusSocial)}
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
+                {formatPln(annualTotals.healthInsurance)}
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
+                {formatPln(annualTotals.laborFund)}
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
+                {formatPln(annualTotals.incomeTax)}
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-700">
+                {formatPln(annualTotals.netIncome)}
+              </td>
+              <td className="px-4 py-3" />
+            </tr>
+          </tfoot>
         </table>
       </div>
     </div>
