@@ -22,7 +22,7 @@ import {
 
 export default function App() {
   return (
-    <div>
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <AppHeader
         title={APP_TITLE}
         subtitle={APP_SUBTITLE}
@@ -30,7 +30,7 @@ export default function App() {
         onModeChange={NOOP}
       />
 
-      <main>
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <CalculatorParametersForm
           values={INITIAL_FORM_VALUES}
           fallbacks={DEFAULT_CALCULATOR_FALLBACKS}
