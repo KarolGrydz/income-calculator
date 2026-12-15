@@ -6,66 +6,88 @@ import {
   MonthCalendarPicker,
   MonthlyBreakdownSection,
 } from './components';
-import {
-  APP_SUBTITLE,
-  APP_TITLE,
-  DEFAULT_CALCULATOR_FALLBACKS,
-  DEFAULT_CALCULATOR_YEAR,
-  DEFAULT_VIEW_MODE,
-  EMPTY_FINANCIAL_SUMMARY,
-  INITIAL_FORM_VALUES,
-  NOOP,
-  PLACEHOLDER_ANNUAL_ROWS,
-  PLACEHOLDER_MONTH,
-  PLACEHOLDER_MONTHS,
-} from './constants/calculator';
+import { APP_SUBTITLE, APP_TITLE } from './constants/calculator';
+import { useIncomeCalculator } from './hooks/useIncomeCalculator';
 
 export default function App() {
+  const {
+    activeMode,
+    setActiveMode,
+    year,
+    setYear,
+    months,
+    selectedMonthIndex,
+    setSelectedMonthIndex,
+    formValues,
+    fallbacks,
+    healthBracket,
+    selectedMonthRow,
+    totalAnnualHours,
+    monthlyRows,
+    annualTotals,
+    setHourlyRateInput,
+    setZusSocialInput,
+    setLaborFundInput,
+    handleWorkingHoursChange,
+    handleResetSelectedMonthHours,
+    handleSelectMonthFromAnnual,
+  } = useIncomeCalculator();
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <AppHeader
         title={APP_TITLE}
         subtitle={APP_SUBTITLE}
-        activeMode={DEFAULT_VIEW_MODE}
-        onModeChange={NOOP}
+        activeMode={activeMode}
+        onModeChange={setActiveMode}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <CalculatorParametersForm
-          values={INITIAL_FORM_VALUES}
-          fallbacks={DEFAULT_CALCULATOR_FALLBACKS}
-          defaultWorkingHours={PLACEHOLDER_MONTH.defaultWorkingHours}
-          isWorkingHoursDisabled={false}
-          onHourlyRateChange={NOOP}
-          onZusSocialChange={NOOP}
-          onWorkingHoursChange={NOOP}
+          values={formValues}
+          fallbacks={fallbacks}
+          defaultWorkingHours={selectedMonthRow.month.defaultWorkingHours}
+          isCustomWorkingHours={selectedMonthRow.isCustomHours}
+          isWorkingHoursDisabled={activeMode === 'year'}
+          onHourlyRateChange={setHourlyRateInput}
+          onZusSocialChange={setZusSocialInput}
+          onLaborFundChange={setLaborFundInput}
+          onWorkingHoursChange={handleWorkingHoursChange}
+          onResetWorkingHours={handleResetSelectedMonthHours}
         />
 
-        <MonthCalendarPicker
-          year={DEFAULT_CALCULATOR_YEAR}
-          months={PLACEHOLDER_MONTHS}
-          selectedMonthIndex={PLACEHOLDER_MONTH.monthIndex}
-          onYearChange={NOOP}
-          onSelectMonth={NOOP}
-        />
+        {activeMode === 'month' ? (
+          <>
+            <MonthCalendarPicker
+              year={year}
+              months={months}
+              selectedMonthIndex={selectedMonthIndex}
+              onYearChange={setYear}
+              onSelectMonth={setSelectedMonthIndex}
+            />
 
-        <MonthlyBreakdownSection
-          year={DEFAULT_CALCULATOR_YEAR}
-          month={PLACEHOLDER_MONTH}
-          hoursWorked={PLACEHOLDER_MONTH.defaultWorkingHours}
-          summary={EMPTY_FINANCIAL_SUMMARY}
-        />
-
-        <AnnualSummarySection
-          year={DEFAULT_CALCULATOR_YEAR}
-          totalHoursWorked={PLACEHOLDER_MONTH.defaultWorkingHours}
-          annualTotals={EMPTY_FINANCIAL_SUMMARY}
-          monthlyRows={PLACEHOLDER_ANNUAL_ROWS}
-          onSelectMonth={NOOP}
-        />
+            <MonthlyBreakdownSection
+              year={year}
+              month={selectedMonthRow.month}
+              hoursWorked={selectedMonthRow.hoursWorked}
+              healthBracketLabel={healthBracket.label}
+              summary={selectedMonthRow.summary}
+            />
+          </>
+        ) : (
+          <AnnualSummarySection
+            year={year}
+            totalHoursWorked={totalAnnualHours}
+            healthBracketLabel={healthBracket.label}
+            annualTotals={annualTotals}
+            monthlyRows={monthlyRows}
+            onYearChange={setYear}
+            onSelectMonth={handleSelectMonthFromAnnual}
+          />
+        )}
       </main>
 
-      <AppFooter fallbacks={DEFAULT_CALCULATOR_FALLBACKS} />
+      <AppFooter fallbacks={fallbacks} />
     </div>
   );
 }
