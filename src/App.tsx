@@ -6,101 +6,66 @@ import {
   MonthCalendarPicker,
   MonthlyBreakdownSection,
 } from './components';
-import type {
-  CalculatorDefaultFallbacks,
-  CalculatorFormValues,
-  CalendarMonthItem,
-  FinancialSummary,
-  MonthlyAnnualRow,
-  ViewMode,
-} from './types/calculator';
-
-const PLACEHOLDER_FALLBACKS: CalculatorDefaultFallbacks = {
-  hourlyRate: 110,
-  zusSocial: 1649.82,
-  taxRatePercent: 12,
-};
-
-const PLACEHOLDER_MONTH: CalendarMonthItem = {
-  monthIndex: 0,
-  name: 'Styczeń',
-  shortName: 'Sty',
-  workingDays: 20,
-  defaultWorkingHours: 160,
-};
-
-const PLACEHOLDER_FORM_VALUES: CalculatorFormValues = {
-  hourlyRateInput: '',
-  zusSocialInput: '',
-  workingHoursInput: '',
-};
-
-const PLACEHOLDER_SUMMARY: FinancialSummary = {
-  grossRevenue: 0,
-  zusSocial: 0,
-  healthInsurance: 0,
-  incomeTax: 0,
-  netIncome: 0,
-};
-
-const PLACEHOLDER_ANNUAL_ROWS: MonthlyAnnualRow[] = [
-  {
-    month: PLACEHOLDER_MONTH,
-    hoursWorked: 160,
-    summary: PLACEHOLDER_SUMMARY,
-  },
-];
-
-const noop = () => undefined;
+import {
+  APP_SUBTITLE,
+  APP_TITLE,
+  DEFAULT_CALCULATOR_FALLBACKS,
+  DEFAULT_CALCULATOR_YEAR,
+  DEFAULT_VIEW_MODE,
+  EMPTY_FINANCIAL_SUMMARY,
+  INITIAL_FORM_VALUES,
+  NOOP,
+  PLACEHOLDER_ANNUAL_ROWS,
+  PLACEHOLDER_MONTH,
+  PLACEHOLDER_MONTHS,
+} from './constants/calculator';
 
 export default function App() {
-  const activeMode: ViewMode = 'month';
-
   return (
     <div>
       <AppHeader
-        title="Kalkulator B2B IT"
-        subtitle="Ryczałt ewidencjonowany 12% (bez VAT)"
-        activeMode={activeMode}
-        onModeChange={noop}
+        title={APP_TITLE}
+        subtitle={APP_SUBTITLE}
+        activeMode={DEFAULT_VIEW_MODE}
+        onModeChange={NOOP}
       />
 
       <main>
         <CalculatorParametersForm
-          values={PLACEHOLDER_FORM_VALUES}
-          fallbacks={PLACEHOLDER_FALLBACKS}
+          values={INITIAL_FORM_VALUES}
+          fallbacks={DEFAULT_CALCULATOR_FALLBACKS}
           defaultWorkingHours={PLACEHOLDER_MONTH.defaultWorkingHours}
           isWorkingHoursDisabled={false}
-          onHourlyRateChange={noop}
-          onZusSocialChange={noop}
-          onWorkingHoursChange={noop}
+          onHourlyRateChange={NOOP}
+          onZusSocialChange={NOOP}
+          onWorkingHoursChange={NOOP}
         />
 
         <MonthCalendarPicker
-          year={2026}
-          months={[PLACEHOLDER_MONTH]}
+          year={DEFAULT_CALCULATOR_YEAR}
+          months={PLACEHOLDER_MONTHS}
           selectedMonthIndex={PLACEHOLDER_MONTH.monthIndex}
-          onYearChange={noop}
-          onSelectMonth={noop}
+          onYearChange={NOOP}
+          onSelectMonth={NOOP}
         />
 
         <MonthlyBreakdownSection
-          year={2026}
+          year={DEFAULT_CALCULATOR_YEAR}
           month={PLACEHOLDER_MONTH}
           hoursWorked={PLACEHOLDER_MONTH.defaultWorkingHours}
-          summary={PLACEHOLDER_SUMMARY}
+          summary={EMPTY_FINANCIAL_SUMMARY}
         />
 
         <AnnualSummarySection
-          year={2026}
+          year={DEFAULT_CALCULATOR_YEAR}
           totalHoursWorked={PLACEHOLDER_MONTH.defaultWorkingHours}
-          annualTotals={PLACEHOLDER_SUMMARY}
+          annualTotals={EMPTY_FINANCIAL_SUMMARY}
           monthlyRows={PLACEHOLDER_ANNUAL_ROWS}
-          onSelectMonth={noop}
+          onSelectMonth={NOOP}
         />
       </main>
 
-      <AppFooter fallbacks={PLACEHOLDER_FALLBACKS} />
+      <AppFooter fallbacks={DEFAULT_CALCULATOR_FALLBACKS} />
     </div>
   );
 }
